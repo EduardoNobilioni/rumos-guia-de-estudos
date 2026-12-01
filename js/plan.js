@@ -502,7 +502,7 @@ export function sessionsToIcs(sessions, calendarName, timeZone = '') {
     const start = `${session.date.replace(/-/g, '')}T${session.start.replace(':', '')}00`;
     const end = `${session.date.replace(/-/g, '')}T${session.end.replace(':', '')}00`;
     lines.push('BEGIN:VEVENT');
-    lines.push(fold(`UID:${session.id}@rumo-guia-de-estudos`));
+    lines.push(fold(`UID:${session.id}@rumos-guia-de-estudos`));
     lines.push(`DTSTAMP:${stamp}`);
     lines.push(tz ? `DTSTART;TZID=${tz}:${start}` : `DTSTART:${start}`);
     lines.push(tz ? `DTEND;TZID=${tz}:${end}` : `DTEND:${end}`);
