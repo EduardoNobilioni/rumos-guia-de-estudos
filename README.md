@@ -57,7 +57,7 @@ npm run validate
 npm run check-links
 ```
 
-`npm test` cobre progresso, backup, link, grade, plano e as regras da trilha. `npm run validate` confere as trilhas no Node. O workflow `.github/workflows/ci.yml` roda os dois em pull request.
+`npm test` cobre progresso, backup, link, grade, plano e as regras da trilha. `npm run validate` confere as trilhas no Node. O workflow `.github/workflows/ci.yml` roda os dois em pull request e no push da branch `main`.
 
 ## Mapa dos módulos
 
