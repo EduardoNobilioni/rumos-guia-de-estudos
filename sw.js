@@ -1,4 +1,4 @@
-const CACHE = 'rumos-cache-v18';
+const CACHE = 'rumos-cache-v19';
 const PRECACHE = [
   './',
   './index.html',

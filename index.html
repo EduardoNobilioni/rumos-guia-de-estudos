@@ -284,8 +284,9 @@
           <div class="row">
             <label class="sr-only" for="searchInput">Buscar na trilha</label>
             <input id="searchInput" class="field" type="search" placeholder="Buscar nesta trilha" style="max-width:240px" />
+            <button type="button" id="viewModeBtn" class="btn btn-secondary btn-small" aria-pressed="false">Modo: mapa</button>
             <button type="button" id="filtersBtn" class="btn btn-secondary btn-small" aria-haspopup="menu">Filtros</button>
-            <button type="button" id="toggleAllPhasesBtn" class="btn btn-ghost btn-small"><span id="toggleAllPhasesLabel">Recolher todas</span></button>
+            <button type="button" id="toggleAllPhasesBtn" class="btn btn-ghost btn-small" aria-expanded="true" hidden><span id="toggleAllPhasesLabel">Recolher todas</span></button>
             <button type="button" id="addTopicBtn" class="btn btn-secondary btn-small">Tópico seu</button>
           </div>
         </div>
@@ -303,7 +304,6 @@
               <option value="video">Vídeo</option>
             </select>
           </label>
-          <button type="button" id="viewModeBtn" class="btn btn-secondary btn-small">Modo: mapa</button>
           <label class="check"><input id="strikethroughToggle" type="checkbox" checked /> Tachar concluídos</label>
           <label class="check"><input id="allProjectLevels" type="checkbox" /> Mostrar prática de outros níveis</label>
         </div>

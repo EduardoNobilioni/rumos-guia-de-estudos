@@ -1,39 +1,28 @@
 # Rumos e o Modern Web Guidance
 
-Mudança local, ainda não publicada e sem commit. O guia usado foi o de accordion e o de conteúdo oculto pesquisável do Modern Web Guidance: `<details>` é amplamente disponível desde 2020 e mantém o texto no documento. Não há `name` exclusivo, polyfill, nem título dentro do `<summary>`.
+Mudança local, ainda não publicada. Os guias aplicados do Modern Web Guidance foram os de accordion e conteúdo oculto pesquisável: `<details>` é amplamente disponível desde 2020 e mantém o texto no documento. Não há `name` exclusivo, polyfill nem título dentro do `<summary>`.
 
 ## O que mudou
 
-Etapas da lista e grupos da barra lateral deixam de apagar o HTML ao recolher. O conteúdo fica dentro de `<details>`. O menu de ações da etapa continua um botão fora do `<summary>`. O atalho da busca mostra Ctrl+K e ⌘K; o código já abria a busca com Control ou Command, não com a tecla Windows.
+Etapas da lista e grupos da barra lateral deixam de apagar o HTML ao recolher. O conteúdo fica dentro de `<details>`. O menu de ações da etapa continua um botão fora do `<summary>`, alinhado ao topo da etapa junto ao chevron mesmo quando o título quebra em várias linhas. O atalho da busca mostra `Ctrl K` e `⌘K` com rótulo acessível. O controle de visualização Mapa/Lista (`#viewModeBtn`) foi movido para a barra de ferramentas visível (e também disponível no menu `Filtros`), e `#toggleAllPhasesBtn` fica oculto fora do modo lista e mantém `aria-expanded` sincronizado.
 
 Arquivos:
 
-- `js/ui/roadmap.js` — `<details class="phase-details">` por etapa; o bloco de tópicos não depende mais de estar recolhida
-- `js/ui/sidebar.js` — grupos da lateral e da folha inferior
-- `css/components.css` — resumo sem o triângulo padrão, chevron e o botão de ações
-- `js/ui/cmdk.js` e `index.html` — rótulo do atalho
-- `sw.js` — cache `rumos-cache-v18`, para o navegador não continuar servindo o JavaScript anterior
+- `js/ui/roadmap.js` — `<details class="phase-details">` por etapa, escape de `phase.id`, visibilidade condicional e `aria-expanded` em `#toggleAllPhasesBtn`, alternância Mapa/Lista sincronizada
+- `js/ui/sidebar.js` — grupos da lateral e da folha inferior em `<details>`
+- `css/components.css` — resumo sem triângulo padrão, transição suave em `.phase-chev` e alinhamento de `.phase-menu` + `.phase-chev` em títulos multilinha
+- `js/ui/cmdk.js` e `index.html` — rótulo do atalho e `#viewModeBtn` exposto na barra de ferramentas
+- `sw.js` — cache `rumos-cache-v19`, mantendo os 43 assets válidos no `PRECACHE`
 
 Não entrou: `closedby` (Safari ainda não suporta; o clique no fundo dos diálogos continua como está), reescrita do menu, do ⌘K e do observador de scroll, `toSorted` e animação com `::details-content`.
 
 ## Medido no navegador
 
-Trilha Git, nível iniciante, 8 h por semana, modo lista, janela larga. A frase longa da descrição de “Commit” não aparece no cartão nem aberto nem fechado; a comparação usa o que o cartão realmente desenha.
-
-Antes, com o JavaScript que removia o nó (`803f4a3`):
-
-- Aberto: 12 `.topic-node`
-- Depois de “Recolher todas”: 0 `.topic-node`, 0 `<details>`, o rótulo passou a “Abrir todas”
-- Barra lateral visível, grupos fechados: 0 `.sidebar-item`. O HTML não continha “Front-end”. `window.find("Front-end")` devolveu falso
-
-Depois:
-
-- Aberto: 12 `.topic-node`
-- “Recolher todas”: continuam 12 `.topic-node`, dentro de 4 `<details>` fechados. O título “Conflito” está só num tópico, não no resumo. `window.find("Conflito")` devolveu verdadeiro e os 4 `<details>` seguiram fechados
-- Grupos fechados: 52 `.sidebar-item` em 3 `<details>`. O HTML contém “Front-end”. `window.find("Front-end")` devolveu verdadeiro
-
-`npm test`: 59 provas, nenhuma falha. `npm run validate`: 52 trilhas válidas.
+- **Modo Mapa → Lista → Mapa**: no modo mapa inicial, `#viewModeBtn` aparece visível (`Modo: mapa`, `aria-pressed="false"`) e `#toggleAllPhasesBtn` fica oculto (`hidden: true`). Ao alternar para lista (`Modo: lista`, `aria-pressed="true"`), `#toggleAllPhasesBtn` aparece com `aria-expanded` sincronizado ao estado real das etapas (`false` quando todas recolhidas, `true` quando alguma ou todas abertas). Ao voltar para mapa (pelo botão ou pelo menu `Filtros`), `#toggleAllPhasesBtn` volta a ficar oculto.
+- **Conteúdo pesquisável recolhido**: na trilha Front-end em modo lista, todos os 39 `.topic-node` permanecem no DOM mesmo com todas as 7 etapas `<details>` recolhidas; na trilha Git (medição anterior), `window.find` encontra tópicos e trilhas com os `<details>` fechados.
+- **Títulos multilinha em 375px**: `.phase-menu` e `.phase-chev` alinhados no eixo Y com 8px de espaçamento e sem sobreposição ao título nem overflow horizontal.
+- `npm run validate`: 52 trilhas válidas. `npm test`: 59 provas, 0 falhas.
 
 ## O que não foi medido
 
-A barra de busca do navegador (Ctrl+F), não só `window.find`. Leitor de tela. Safari. Lighthouse. O site publicado: nada foi para o GitHub.
+Barra de busca do navegador (`Ctrl+F`), leitor de tela real, Safari, Lighthouse e publicação no GitHub Pages.

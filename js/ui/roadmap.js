@@ -188,12 +188,12 @@ export function initRoadmap(api) {
         </summary>
         <div class="bar" style="margin:0 16px 12px"><span style="transform:scaleX(${(phase.progress.percent || 0) / 100})"></span></div>
         <div class="topic-grid is-list">${topics.map((topic, index) => topicNode(topic, maps.titles, maps.done, index, nextId)).join('')}</div>
-        <div class="phase-foot"><div class="spread"><p style="font:var(--text-title-s)">Ideia de projeto</p><button type="button" class="btn btn-ghost btn-small" data-action="add-project" data-phase-id="${phase.id}">Adicionar ideia</button></div>
+        <div class="phase-foot"><div class="spread"><p style="font:var(--text-title-s)">Ideia de projeto</p><button type="button" class="btn btn-ghost btn-small" data-action="add-project" data-phase-id="${escapeHtml(phase.id)}">Adicionar ideia</button></div>
           ${projects.length ? `<ul class="stack" style="margin-top:8px">${projects.map(projectItem).join('')}</ul>` : '<p class="muted">Nada neste nível nesta etapa.</p>'}
-          <label class="stack" style="margin-top:8px">Nota da etapa<textarea id="obs-${phase.id}" class="field" data-action="edit-phase-note" data-phase-id="${phase.id}" rows="2">${escapeHtml(phase.note || '')}</textarea></label>
+          <label class="stack" style="margin-top:8px">Nota da etapa<textarea id="obs-${escapeHtml(phase.id)}" class="field" data-action="edit-phase-note" data-phase-id="${escapeHtml(phase.id)}" rows="2">${escapeHtml(phase.note || '')}</textarea></label>
         </div>
       </details>
-      <button type="button" class="btn-icon phase-menu" data-action="phase-menu" data-phase-id="${phase.id}" aria-haspopup="menu" aria-label="Ações da etapa">${icon('more')}</button>
+      <button type="button" class="btn-icon phase-menu" data-action="phase-menu" data-phase-id="${escapeHtml(phase.id)}" aria-haspopup="menu" aria-label="Ações da etapa">${icon('more')}</button>
     </section>`;
   }
 
@@ -262,14 +262,22 @@ export function initRoadmap(api) {
     $('conteudo').innerHTML = html;
     $('phaseFlowchart').hidden = session.viewMode !== 'list';
     $('stageBadges').hidden = session.viewMode !== 'list';
+    $('toggleAllPhasesBtn').hidden = session.viewMode !== 'list';
+    const viewModeBtn = $('viewModeBtn');
+    if (viewModeBtn) {
+      viewModeBtn.textContent = session.viewMode === 'list' ? 'Modo: lista' : 'Modo: mapa';
+      viewModeBtn.setAttribute('aria-pressed', String(session.viewMode === 'list'));
+      viewModeBtn.setAttribute('aria-label', session.viewMode === 'list' ? 'Alternar visualização para mapa (atual: lista)' : 'Alternar visualização para lista (atual: mapa)');
+    }
     $('emptyState').hidden = !!html.trim() || !query;
     const focusTag = document.getElementById('focusTag');
     if (focusTag && !session.focusPulsed) { focusTag.classList.add('tag-pulse'); session.focusPulsed = true; }
     watchReveals($('conteudo'));
     if ($('topicDetailDialog').open && session.detailTopicId) paintDetail();
     document.querySelectorAll('.filter-btn').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === session.filter)));
-    const allCollapsed = view.phases.every((phase) => trackState.collapsedPhases[phase.id]);
+    const allCollapsed = view.phases.length > 0 && view.phases.every((phase) => trackState.collapsedPhases[phase.id]);
     $('toggleAllPhasesLabel').textContent = allCollapsed ? 'Abrir todas' : 'Recolher todas';
+    $('toggleAllPhasesBtn').setAttribute('aria-expanded', String(!allCollapsed));
   }
 
   function paintDetail() {
@@ -467,6 +475,7 @@ export function initRoadmap(api) {
     const view = api.activeView();
     const allCollapsed = view.phases.length > 0 && view.phases.every((phase) => trackState.collapsedPhases[phase.id]);
     if ($('toggleAllPhasesLabel')) $('toggleAllPhasesLabel').textContent = allCollapsed ? 'Abrir todas' : 'Recolher todas';
+    $('toggleAllPhasesBtn')?.setAttribute('aria-expanded', String(!allCollapsed));
   }
 
   function bind() {
@@ -511,7 +520,7 @@ export function initRoadmap(api) {
     $('allProjectLevels').addEventListener('change', (event) => { api.activeTrackState().showAllProjectLevels = event.target.checked; persist(api.getState().activeTrackId); render(); });
     $('resourceLangFilter').addEventListener('change', (event) => { session.resourceLang = event.target.value; render(); });
     $('resourceKindFilter').addEventListener('change', (event) => { session.resourceKind = event.target.value; render(); });
-    $('viewModeBtn').addEventListener('click', () => { session.viewMode = session.viewMode === 'map' ? 'list' : 'map'; $('viewModeBtn').textContent = session.viewMode === 'map' ? 'Modo: mapa' : 'Modo: lista'; render(); });
+    $('viewModeBtn').addEventListener('click', () => { session.viewMode = session.viewMode === 'list' ? 'map' : 'list'; render(); });
     $('toggleAllPhasesBtn').addEventListener('click', () => {
       const trackState = api.activeTrackState();
       const view = api.activeView();
@@ -522,6 +531,7 @@ export function initRoadmap(api) {
       render();
     });
     $('filtersBtn').addEventListener('click', () => openMenu($('filtersBtn'), [
+      { label: session.viewMode === 'list' ? 'Visualização: mapa' : 'Visualização: lista', run: () => { $('viewModeBtn').click(); } },
       { label: 'Idioma: todos / PT / EN', run: () => { const order = ['all', 'pt', 'en']; const next = order[(order.indexOf(session.resourceLang) + 1) % 3]; session.resourceLang = next; $('resourceLangFilter').value = next; render(); } },
       { label: 'Trocar formato dos links', run: () => { const order = ['all', 'leitura', 'documentacao', 'curso', 'pratica', 'video']; session.resourceKind = order[(order.indexOf(session.resourceKind) + 1) % order.length]; $('resourceKindFilter').value = session.resourceKind; render(); } },
       { label: 'Tachar concluídos', run: () => { $('strikethroughToggle').click(); } },
