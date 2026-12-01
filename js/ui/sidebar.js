@@ -21,8 +21,10 @@ export function initSidebar(api) {
       const open = query ? true : !!session.openGroups[group.id];
       const items = group.tracks.filter((track) => visible.has(track.id));
       if (!items.length) return '';
-      const body = open ? `<div class="stack">${items.map((track) => row(track, planned.has(track.id))).join('')}</div>` : '';
-      return `<div><button type="button" class="group-toggle" data-group="${group.id}" aria-expanded="${open}"><span class="chev">${icon('chevronRight')}</span><span class="eyebrow">${escapeHtml(group.title)}</span><span class="mono">${items.length}</span></button>${body}</div>`;
+      return `<details class="track-group" data-group="${escapeHtml(group.id)}"${open ? ' open' : ''}>
+        <summary class="group-toggle"><span class="chev">${icon('chevronRight')}</span><span class="eyebrow">${escapeHtml(group.title)}</span><span class="mono">${items.length}</span></summary>
+        <div class="stack">${items.map((track) => row(track, planned.has(track.id))).join('')}</div>
+      </details>`;
     }).join('') || '<p class="muted">Nenhuma trilha com esse nome.</p>';
   }
 
@@ -38,11 +40,13 @@ export function initSidebar(api) {
     const state = api.getState();
     const planned = new Set([state.profile.primaryTrackId, ...(state.profile.companionIds || [])].filter(Boolean));
     $('sidebarList').innerHTML = groupTracks(source).map((section) => {
-      const open = query ? true : session.openGroups[section.id] !== false && (session.openGroups[section.id] || section.id === 'carreira' && !query ? false : !!session.openGroups[section.id]);
       const expanded = query ? true : !!session.openGroups[section.id];
       const items = section.tracks.filter((track) => visible.has(track.id));
       if (!items.length) return '';
-      return `<div style="margin-top:12px"><button type="button" class="group-toggle" data-group="${section.id}" aria-expanded="${expanded}"><span class="chev">${icon('chevronRight')}</span><span class="eyebrow">${escapeHtml(section.title)} ${items.length}</span></button>${expanded ? `<div class="stack">${items.map((track) => row(track, planned.has(track.id))).join('')}</div>` : ''}</div>`;
+      return `<details class="track-group" data-group="${escapeHtml(section.id)}"${expanded ? ' open' : ''} style="margin-top:12px">
+        <summary class="group-toggle"><span class="chev">${icon('chevronRight')}</span><span class="eyebrow">${escapeHtml(section.title)} ${items.length}</span></summary>
+        <div class="stack">${items.map((track) => row(track, planned.has(track.id))).join('')}</div>
+      </details>`;
     }).join('') || '<p class="muted">Nenhuma trilha com esse nome.</p>';
     if ($('sheetList')) $('sheetList').innerHTML = listHtml($('sheetSearch')?.value || query);
   }
@@ -59,23 +63,18 @@ export function initSidebar(api) {
       $('sheetDialog').close();
       await api.switchToTrack(id);
     };
+    const rememberGroup = (event) => {
+      const details = event.target;
+      if (!(details instanceof HTMLDetailsElement) || !details.dataset.group) return;
+      session.openGroups[details.dataset.group] = details.open;
+    };
+    $('sidebarList').addEventListener('toggle', rememberGroup, true);
+    $('sheetList').addEventListener('toggle', rememberGroup, true);
     $('sidebarList').addEventListener('click', (event) => {
-      const group = event.target.closest('[data-group]');
-      if (group) {
-        session.openGroups[group.dataset.group] = group.getAttribute('aria-expanded') !== 'true';
-        render();
-        return;
-      }
       const item = event.target.closest('[data-sidebar-track]');
       if (item) pick(item.dataset.sidebarTrack);
     });
     $('sheetList').addEventListener('click', (event) => {
-      const group = event.target.closest('[data-group]');
-      if (group) {
-        session.openGroups[group.dataset.group] = group.getAttribute('aria-expanded') !== 'true';
-        render();
-        return;
-      }
       const item = event.target.closest('[data-sidebar-track]');
       if (item) pick(item.dataset.sidebarTrack);
     });

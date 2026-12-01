@@ -429,10 +429,48 @@ dialog::backdrop { background: var(--color-bg-scrim); }
 .is-strike { text-decoration: line-through; }
 
 .phase {
+  position: relative;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-panel);
   overflow: hidden;
+}
+
+.phase-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  list-style: none;
+  cursor: pointer;
+}
+
+.phase-summary::-webkit-details-marker { display: none; }
+
+.phase-title { display: block; font: var(--text-title-s); }
+
+.phase-menu-gap,
+.phase-chev {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.phase-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-2);
+}
+
+.phase-details[open] > .phase-summary .phase-chev { transform: rotate(90deg); }
+
+.phase-menu {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-4);
+  inset-inline-end: calc(var(--space-4) + 32px + var(--space-2));
 }
 
 .phase.is-current { border-color: var(--color-border-strong); }
@@ -491,8 +529,10 @@ dialog::backdrop { background: var(--color-bg-scrim); }
   color: var(--color-on-highlight);
 }
 
+summary.group-toggle { list-style: none; cursor: pointer; }
+summary.group-toggle::-webkit-details-marker { display: none; }
 .group-toggle .chev { transition: transform var(--dur-fast) var(--ease-out); }
-.group-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+details[open] > .group-toggle .chev { transform: rotate(90deg); }
 
 .busy-block {
   background: repeating-linear-gradient(-45deg, var(--color-bg-raised), var(--color-bg-raised) 6px, transparent 6px, transparent 12px);
@@ -553,6 +593,8 @@ dialog::backdrop { background: var(--color-bg-scrim); }
   background: var(--color-highlight);
   color: var(--color-on-highlight);
 }
+
+.cmdk-keys { display: inline-flex; gap: 4px; flex: none; }
 
 .cmdk-btn {
   margin-left: auto;
