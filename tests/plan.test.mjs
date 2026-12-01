@@ -54,6 +54,7 @@ test('o plano não marca estudo em cima da aula e reserva o intervalo', () => {
   assert.ok(first.start >= '10:30', first.start);
   const ics = sessionsToIcs(sessions, 'Plano');
   assert.match(ics, /BEGIN:VEVENT/);
+  assert.match(ics, /UID:sessao-\d+@rumos-guia-de-estudos/);
   assert.equal(ics.includes('Cálculo'), false);
   assert.match(ics, /developer\.mozilla\.org/);
 });
