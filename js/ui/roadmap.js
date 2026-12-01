@@ -160,7 +160,7 @@ export function initRoadmap(api) {
 
   function renderPhase(phase, query, phaseHit, maps, deadlines, nextId) {
     const trackState = api.activeTrackState();
-    const collapsed = !!trackState.collapsedPhases[phase.id];
+    const collapsed = !!trackState.collapsedPhases[phase.id] && !query;
     const topics = visibleTopics(phase, query, phaseHit);
     const projects = visibleProjects(phase.projects, trackState.level, trackState.showAllProjectLevels).filter((project) => {
       if (session.filter === 'hidden' || session.filter === 'optional') return false;
@@ -174,22 +174,26 @@ export function initRoadmap(api) {
     const due = deadlines.find((item) => item.phaseId === phase.id);
     const hours = phase.topics.filter((topic) => topic.status === 'required').reduce((sum, topic) => sum + (Number(topic.hours) || 0), 0);
     return `<section class="phase reveal${current && current.id === phase.id ? ' is-current' : ''}" id="etapa-${phase.number}">
-      <div class="phase-head spread">
-        <button type="button" class="row" data-action="toggle-phase" data-phase-id="${phase.id}" aria-expanded="${!collapsed}" style="border:0;background:transparent;text-align:left">
-          <span class="dot${phase.progress.complete ? ' is-done' : ''}${current && current.id === phase.id ? ' is-current' : ''}"></span>
-          <span><span class="eyebrow">Etapa ${phase.number}</span><span style="display:block;font:var(--text-title-s)">${escapeHtml(phase.title)}</span></span>
-        </button>
-        <span class="row"><span class="mono">${phase.progress.done}/${phase.progress.total} · ${escapeHtml(formatDuration(hours, trackState.weeklyHours))}${due ? ` · até ${due.end}` : ''}</span>
-          <button type="button" class="btn-icon" data-action="phase-menu" data-phase-id="${phase.id}" aria-haspopup="menu" aria-label="Ações da etapa">${icon('more')}</button>
-          <button type="button" class="btn-icon" data-action="toggle-phase" data-phase-id="${phase.id}" aria-label="${collapsed ? 'Abrir etapa' : 'Fechar etapa'}">${icon(collapsed ? 'chevronRight' : 'chevronDown')}</button>
-        </span>
-      </div>
-      <div class="bar" style="margin:0 16px 12px"><span style="transform:scaleX(${(phase.progress.percent || 0) / 100})"></span></div>
-      ${collapsed ? '' : `<div class="topic-grid is-list">${topics.map((topic, index) => topicNode(topic, maps.titles, maps.done, index, nextId)).join('')}</div>
+      <details class="phase-details" data-phase-id="${escapeHtml(phase.id)}"${collapsed ? '' : ' open'}>
+        <summary class="phase-summary">
+          <span class="row">
+            <span class="dot${phase.progress.complete ? ' is-done' : ''}${current && current.id === phase.id ? ' is-current' : ''}"></span>
+            <span><span class="eyebrow">Etapa ${phase.number}</span><span class="phase-title">${escapeHtml(phase.title)}</span></span>
+          </span>
+          <span class="row">
+            <span class="mono">${phase.progress.done}/${phase.progress.total} · ${escapeHtml(formatDuration(hours, trackState.weeklyHours))}${due ? ` · até ${due.end}` : ''}</span>
+            <span class="phase-menu-gap" aria-hidden="true"></span>
+            <span class="phase-chev" aria-hidden="true">${icon('chevronRight')}</span>
+          </span>
+        </summary>
+        <div class="bar" style="margin:0 16px 12px"><span style="transform:scaleX(${(phase.progress.percent || 0) / 100})"></span></div>
+        <div class="topic-grid is-list">${topics.map((topic, index) => topicNode(topic, maps.titles, maps.done, index, nextId)).join('')}</div>
         <div class="phase-foot"><div class="spread"><p style="font:var(--text-title-s)">Ideia de projeto</p><button type="button" class="btn btn-ghost btn-small" data-action="add-project" data-phase-id="${phase.id}">Adicionar ideia</button></div>
           ${projects.length ? `<ul class="stack" style="margin-top:8px">${projects.map(projectItem).join('')}</ul>` : '<p class="muted">Nada neste nível nesta etapa.</p>'}
           <label class="stack" style="margin-top:8px">Nota da etapa<textarea id="obs-${phase.id}" class="field" data-action="edit-phase-note" data-phase-id="${phase.id}" rows="2">${escapeHtml(phase.note || '')}</textarea></label>
-        </div>`}
+        </div>
+      </details>
+      <button type="button" class="btn-icon phase-menu" data-action="phase-menu" data-phase-id="${phase.id}" aria-haspopup="menu" aria-label="Ações da etapa">${icon('more')}</button>
     </section>`;
   }
 
@@ -293,14 +297,6 @@ export function initRoadmap(api) {
       session.detailSourceTrackId = source || null;
       paintDetail();
       $('topicDetailDialog').showModal();
-      return;
-    }
-    if (action === 'toggle-phase') {
-      const id = el.dataset.phaseId;
-      if (trackState.collapsedPhases[id]) delete trackState.collapsedPhases[id];
-      else trackState.collapsedPhases[id] = true;
-      persist(state.activeTrackId);
-      render();
       return;
     }
     if (action === 'phase-menu') {
@@ -459,7 +455,22 @@ export function initRoadmap(api) {
     }
   }
 
+  function syncPhaseToggle(event) {
+    const details = event.target;
+    if (!(details instanceof HTMLDetailsElement) || !details.classList.contains('phase-details')) return;
+    const id = details.dataset.phaseId;
+    const trackState = api.activeTrackState();
+    if (!id || !trackState) return;
+    if (details.open) delete trackState.collapsedPhases[id];
+    else trackState.collapsedPhases[id] = true;
+    persist(api.getState().activeTrackId);
+    const view = api.activeView();
+    const allCollapsed = view.phases.length > 0 && view.phases.every((phase) => trackState.collapsedPhases[phase.id]);
+    if ($('toggleAllPhasesLabel')) $('toggleAllPhasesLabel').textContent = allCollapsed ? 'Abrir todas' : 'Recolher todas';
+  }
+
   function bind() {
+    $('conteudo').addEventListener('toggle', syncPhaseToggle, true);
     $('conteudo').addEventListener('click', onClick);
     $('conteudo').addEventListener('input', onInput);
     $('topicDetailBody').addEventListener('click', (event) => { onClick(event); if ($('topicDetailDialog').open) paintDetail(); });

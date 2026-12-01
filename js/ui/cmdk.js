@@ -65,7 +65,7 @@ export function initCmdk(api) {
   }
 
   function bind() {
-    $('cmdkBtn').innerHTML = `${icon('search')}<span>Buscar tópico, trilha ou ação</span><span class="kbd">⌘K</span>`;
+    $('cmdkBtn').innerHTML = `${icon('search')}<span>Buscar tópico, trilha ou ação</span><span class="cmdk-keys" aria-hidden="true"><span class="kbd">Ctrl K</span><span class="kbd">⌘K</span></span><span class="sr-only">Atalho: Ctrl+K no Windows e no Linux, Command+K no Mac.</span>`;
     $('cmdkBtn').addEventListener('click', () => open($('cmdkBtn')));
     $('cmdkInput').addEventListener('input', () => { items = build($('cmdkInput').value); index = 0; paint(); });
     $('cmdkDialog').addEventListener('keydown', (event) => {
